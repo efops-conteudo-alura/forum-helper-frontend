@@ -39,9 +39,11 @@ npm run build     # tsc && vite build
 
 Para usar a API Java local com SSO, criar `.env.local` com `VITE_SSO_ENABLED=true`: o Vite faz proxy de `/forum-api` (vira `/api` na API) e de `/auth` para `localhost:8080`. Sem SSO, `VITE_API_BASE_URL=http://localhost:8080/api`. Sem nenhuma variável o app chama o backend Node antigo em produção, inclusive em desenvolvimento.
 
-Produção: site estático na Vercel com `VITE_SSO_ENABLED=true`. O `vercel.json` repassa `/auth/*` e `/forum-api/*` para a API Java na DigitalOcean (mesmo domínio, para o cookie de sessão ser first-party) e manda o resto para `index.html`. Não há testes, ESLint nem CI.
+Produção: o site roda num container na VPS da Hostinger, em `https://forum-helper.alura-conteudo.com` (conferido em 08/12/2026: o endereço responde por nginx e o login Microsoft volta para ele). O `Dockerfile` faz o build do Vite com `VITE_SSO_ENABLED=true` e `VITE_FIREBASE_API_KEY` como `ARG` e serve o resultado por nginx sem root. O `nginx.conf` repassa `/auth` e `/forum-api` para o serviço `backend` pela rede interna do Compose (mesmo domínio, para o cookie de sessão ser first-party) e manda o resto para `index.html`. Não há testes nem ESLint.
 
-Para a VPS da Hostinger há um `Dockerfile` (build do Vite com `VITE_SSO_ENABLED=true` e `VITE_FIREBASE_API_KEY` como `ARG`, servido por nginx sem root) e um `nginx.conf` que faz o papel do `vercel.json` (`/auth` e `/forum-api` para o serviço `backend` pela rede interna do Compose, o resto para `index.html`). A imagem é publicada no ghcr.io por `.github/workflows/publicar-imagem.yml`, que lê a variável de repositório `VITE_FIREBASE_API_KEY`. O Compose e o roteiro ficam no repositório do backend (`deploy/hostinger/`).
+Publicação: o merge na `main` dispara `.github/workflows/publicar-imagem.yml`, que gera a imagem no ghcr.io lendo a variável de repositório `VITE_FIREBASE_API_KEY`. A VPS não se atualiza sozinha: é preciso rodar `./deploy.sh` lá. O Compose e o roteiro ficam no repositório do backend (`deploy/hostinger/`).
+
+A Vercel (`projeto-frontend-topico.vercel.app`) ainda publica uma cópia a cada push, e o `vercel.json` dela repassa `/auth` e `/forum-api` para o endereço público da API na VPS. O login não funciona por ela, porque a API aceita um único endereço de retorno do SSO, o da Hostinger. O check "Vercel" de um PR só mostra que o site compila; não é a conferência de produção.
 
 ## Variáveis de ambiente
 
