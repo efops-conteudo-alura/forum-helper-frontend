@@ -300,6 +300,19 @@ export async function fetchMemberTopicsByRegion(region = 'BR') {
     }
 }
 
+// Indicadores do time por mês (cobertura, SLA mediano, tópicos respondidos), calculados no BI com
+// as regras do Content BI. Lista vazia = consulta não configurada no backend ou BI fora do ar;
+// o painel esconde a seção. O backend Node antigo não tem a rota (404 também vira lista vazia).
+export async function fetchTeamIndicators() {
+    try {
+        const response = await api.get('/indicadores-time');
+        return Array.isArray(response.data) ? response.data : [];
+    } catch (error) {
+        console.error('Erro ao buscar indicadores do time:', error);
+        return [];
+    }
+}
+
 const BI_ANNUAL_URL = "https://bi.caelumalura.com.br/public/result?id=SEU_ID_DA_QUERY_ANUAL_AQUI&format=json";
 const userAnnualCache = {};
 

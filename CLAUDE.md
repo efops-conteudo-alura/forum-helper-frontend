@@ -13,7 +13,8 @@ src/App.jsx                 rotas e configurações do usuário (localStorage)
 src/api/apiService.js       todas as chamadas: backend, planilha Google, ClickUp
 src/features/
   topics/                   lista de tópicos BR/LATAM, claim, foco
-  dashboard/                gráficos de produtividade (helpers.js tem o roster do time)
+  dashboard/                gráficos de produtividade (helpers.js tem o roster do time);
+                            TeamIndicatorsPanel.jsx e indicadores.js são a seção "Indicadores do time"
   mural/                    mural de avisos no Firestore (coleção mural_cards)
   catalog/                  busca no catálogo da Alura, com Gemini opcional
   allocation/               painel de alocação (CRUD de atividades no backend)
@@ -56,6 +57,7 @@ Tudo que começa com `VITE_` vai embutido no JavaScript entregue ao navegador. N
 
 - **Backend Forum Helper (API Java, SSO Microsoft):** tópicos, claims, estatísticas e atividades. A fila de resgate ("Fora do radar") foi retirada em 24/11/2026. Desde o PR 1 (merge em 15/10/2026) o app usa o cookie de sessão `FORUM_SESSION` pelo proxy do mesmo domínio; o `AuthGate` só monta o app depois de `GET /forum-api/auth/me` responder 200, e o interceptor do `apiService.js` manda ao login em qualquer 401.
 - **Status do tópico (desde 25/11/2026):** `GET /api/topics` traz `status` em cada tópico. `SEM_RESPOSTA` vem da lista "sem resposta" do fórum (ninguém respondeu); `SEM_RESPOSTA_OFICIAL` vem de uma consulta do BI no backend (alunos responderam, ninguém da Alura) e traz `replyCount` e `bb`. O card mostra o status como tag principal, e o filtro de status tem a contagem de cada tipo. Os "sem resposta oficial" ficam fora de toda contagem de SLA: use `entraNoSla` (`features/topics/helpers.js`) em qualquer lugar novo que conte SLA ou idade crítica.
+- **Indicadores do time (desde 08/12/2026):** a seção "Indicadores do time" do Dashboard lê `GET /api/indicadores-time` (cobertura de dúvidas, SLA mediano, respondidos em até 24 h e tópicos respondidos, um item por mês). A conta vem pronta do BI com as regras do Content BI (Fórum › Atendimento); o site só desenha. Não segue o filtro de período: os cartões mostram o último mês fechado e os três gráficos, 13 meses, com o mês em andamento marcado (ponto vazado, barra clara). São três gráficos pequenos de propósito, sem eixo duplo. Lista vazia (consulta não configurada no backend, BI fora ou backend Node antigo) esconde a seção. As cores (`CORES_INDICADORES`) têm passos próprios para o tema escuro.
 - **Firestore (projeto forum-helper-mural):** coleção `mural_cards`.
 - **Planilha Google:** foco diário, avisos e alocação, lida pelo endpoint público `gviz` (o ID está em `apiService.js`, `Sidebar.jsx` e `StatusPanel.jsx`).
 - **ClickUp:** cada pessoa cola o próprio token pessoal nas Configurações. O navegador chama a API do ClickUp direto.
