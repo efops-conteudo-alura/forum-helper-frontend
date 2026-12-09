@@ -35,6 +35,7 @@ import {
   orderAndAnonymize,
   isManager as checkManager,
 } from './helpers';
+import TeamIndicatorsPanel from './TeamIndicatorsPanel';
 
 Chart.register(
   BarController,
@@ -822,6 +823,10 @@ function DashboardView({ username = '' }) {
 
           </>
         )}
+
+        {/* Indicadores do time por mês (BI, regras do Content BI). Fora do bloco de carregamento:
+            não depende do filtro de período, então não pisca quando o filtro muda. */}
+        <TeamIndicatorsPanel />
       </main>
 
       {isMgr && modalUser ? (
